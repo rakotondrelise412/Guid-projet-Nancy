@@ -1,0 +1,147 @@
+{
+    "work_day": [
+        {
+            "uuid_work_day": "",
+            "date_work_day": "",
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_site": 1
+        },
+        {
+            "uuid_work_day": "",
+            "date_work_day": "",
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_site": 1
+        }
+    ],
+    "pointing": [
+        {
+            "uuid_pointing": "",
+            "time_pointing": "",
+            "is_entry": 0,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_person": 1,
+            "uuid_work_day": ""
+        }
+    ],
+    "task_execution": [
+        {
+            "uuid_task_execution": "",
+            "quantity": 0,
+            "id_task": 0,
+            "uuid_work_day": "",
+            "description": "",
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false
+        }
+    ],
+    "species_stock": [
+        {
+            "uuid_species_stock": "",
+            "date_stock": "",
+            "quantity": 0,
+            "is_in": true,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_site": 1,
+            "id_species": 1
+        }
+    ],
+    "plot": [
+        {
+            "uuid_plot": "",
+            "name": "",
+            "width": 0,
+            "length": 0,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_site": 1
+        }
+    ],
+    "plot_capacity": [
+        {
+            "uuid_plot_capacity": "",
+            "quantity": 0,
+            "is_active": true,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_pot": 1,
+            "uuid_plot": ""
+        }
+    ],
+    "plotting": [
+        {
+            "uuid_plotting": "",
+            "date_plotting": "",
+            "quantity": 0,
+            "ranking": 0,
+            "is_in": true,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "uuid_plot": "",
+            "id_species": 1
+        }
+    ],
+    "germination": [
+        {
+            "uuid_germination": "",
+            "date_germination": "",
+            "quantity": 0,
+            "is_end": false,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "uuid_plotting": ""
+        }
+    ],
+    "plant_death": [
+        {
+            "uuid_plant_death": "",
+            "date_plant_death": "",
+            "quantity": 0,
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "uuid_plotting": ""
+        }
+    ],
+    "nursery_incident": [
+        {
+            "uuid_nursery_incident": "",
+            "datetime_incident": "",
+            "description": "",
+            "image": "",
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_site": 1,
+            "id_user": 1,
+            "id_severity": 1,
+            "id_nursery_type_incident": 1
+        }
+    ],
+    "nursery_observation": [
+        {
+            "uuid_nursery_observation": "",
+            "datetime_observation": "",
+            "description": "",
+            "image": "",
+            "created_at": "",
+            "updated_at": "",
+            "is_synced": false,
+            "id_site": 1,
+            "id_user": 1,
+            "id_nursery_type_incident": 1
+        }
+    ]
+}

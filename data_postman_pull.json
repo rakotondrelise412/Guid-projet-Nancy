@@ -1,0 +1,199 @@
+{
+    "severity": [
+        {
+            "id_severity": 1,
+            "name": "Faible",
+            "isDeleted": false
+        },
+        {
+            "id_severity": 2,
+            "name": "Moyenne",
+            "isDeleted": false
+        },
+        {
+            "id_severity": 3,
+            "name": "Élevée",
+            "isDeleted": false
+        },
+        {
+            "id_severity": 4,
+            "name": "Critique",
+            "isDeleted": false
+        }
+    ],
+    "task": [
+        {
+            "id_task": 1,
+            "name": "Arrosage",
+            "input_type": "number",
+            "isDeleted": false
+        },
+        {
+            "id_task": 2,
+            "name": "Désherbage",
+            "input_type": "number",
+            "isDeleted": false
+        },
+        {
+            "id_task": 3,
+            "name": "Préparation sol",
+            "input_type": "number",
+            "isDeleted": false
+        },
+        {
+            "id_task": 4,
+            "name": "Semis",
+            "input_type": "number",
+            "isDeleted": false
+        }
+    ],
+    "pot": [
+        {
+            "id_pot": 1,
+            "size": 5.0,
+            "isDeleted": false
+        },
+        {
+            "id_pot": 2,
+            "size": 7.5,
+            "isDeleted": false
+        },
+        {
+            "id_pot": 3,
+            "size": 10.0,
+            "isDeleted": false
+        },
+        {
+            "id_pot": 4,
+            "size": 15.0,
+            "isDeleted": false
+        }
+    ],
+    "species": [
+        {
+            "id_species": 1,
+            "mg_name": "Baobab",
+            "fr_name": "Baobab de Madagascar",
+            "en_name": "Madagascar Baobab",
+            "scientific_name": "Adansonia za",
+            "density": 0.8,
+            "id_species_type": 1,
+            "actu": true,
+            "isDeleted": false
+        },
+        {
+            "id_species": 2,
+            "mg_name": "Katrafay",
+            "fr_name": "Katrafay",
+            "en_name": "Katrafay",
+            "scientific_name": "Cedrelopsis grevei",
+            "density": 1.2,
+            "id_species_type": 1,
+            "actu": true,
+            "isDeleted": false
+        },
+        {
+            "id_species": 3,
+            "mg_name": "Hazomalany",
+            "fr_name": "Bois de rose",
+            "en_name": "Rosewood",
+            "scientific_name": "Dalbergia baronii",
+            "density": 1.0,
+            "id_species_type": 1,
+            "actu": true,
+            "isDeleted": false
+        }
+    ],
+    "person": [
+        {
+            "id_person": 1,
+            "last_name": "RABEZAKARISON",
+            "first_name": "Nancy",
+            "id_site": 1,
+            "id_role": 2,
+            "isDeleted": false
+        },
+        {
+            "id_person": 6,
+            "last_name": "RABENJA",
+            "first_name": "Tsinjo",
+            "id_site": 1,
+            "id_role": 2,
+            "isDeleted": false
+        },
+        {
+            "id_person": 7,
+            "last_name": "RAMAVO",
+            "first_name": "Rojo",
+            "id_site": 1,
+            "id_role": 2,
+            "isDeleted": false
+        }
+    ],
+    "species_type": [
+        {
+            "id_species_type": 1,
+            "name": "Autochtone",
+            "isDeleted": false
+        },
+        {
+            "id_species_type": 2,
+            "name": "Non-Autochtone",
+            "isDeleted": false
+        }
+    ],
+    "nursery_type_incident": [
+        {
+            "id_nursery_type_incident": 1,
+            "name": "Maladie des plants",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_incident": 2,
+            "name": "Manque d’eau",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_incident": 3,
+            "name": "Attaque d’insectes",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_incident": 4,
+            "name": "Vol de matériel",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_incident": 5,
+            "name": "Dégât climatique",
+            "isDeleted": false
+        }
+    ],
+    "nursery_type_observation": [
+        {
+            "id_nursery_type_observation": 1,
+            "name": "Observation croissance",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_observation": 2,
+            "name": "Contrôle humidité",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_observation": 3,
+            "name": "Contrôle qualité",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_observation": 4,
+            "name": "Observation feuilles",
+            "isDeleted": false
+        },
+        {
+            "id_nursery_type_observation": 5,
+            "name": "Inspection générale",
+            "isDeleted": false
+        }
+    ]
+}

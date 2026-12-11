@@ -1,0 +1,506 @@
+CREATE DATABASE dryforest;
+\c dryforest;
+
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+-- Authentification
+CREATE TABLE role (
+    id_role INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE gender (
+    id_gender INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE site (
+    id_site INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    location TEXT
+);
+
+CREATE TABLE person (
+    id_person INTEGER PRIMARY KEY AUTOINCREMENT,
+    last_name TEXT NOT NULL,
+    first_name TEXT NOT NULL,
+    id_gender INTEGER NOT NULL,
+    email TEXT,
+    phone_number TEXT,
+    address TEXT NOT NULL,
+    created_at DATETIME DEFAULT (datetime('now')),
+    updated_at DATETIME DEFAULT (datetime('now')),
+    is_deleted INTEGER DEFAULT 0,
+    id_role INTEGER NOT NULL,
+    id_site INTEGER,
+    FOREIGN KEY (id_gender) REFERENCES gender(id_gender),
+    FOREIGN KEY (id_role) REFERENCES role(id_role),
+    FOREIGN KEY (id_site) REFERENCES site(id_site)
+);
+
+CREATE TABLE users (
+    id_user INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    id_person INTEGER NOT NULL UNIQUE,
+    FOREIGN KEY (id_person) REFERENCES person(id_person)
+);
+
+
+-- Espèces
+CREATE TABLE species_type (
+    id_species_type INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at DATETIME DEFAULT (datetime('now')),
+    updated_at DATETIME DEFAULT (datetime('now')),
+    is_deleted INTEGER DEFAULT 0
+);
+
+CREATE TABLE species (
+    id_species INTEGER PRIMARY KEY AUTOINCREMENT,
+    mg_name TEXT,
+    fr_name TEXT,
+    en_name TEXT,
+    density REAL NOT NULL,
+    scientific_name TEXT,
+    created_at DATETIME DEFAULT (datetime('now')),
+    updated_at DATETIME DEFAULT (datetime('now')),
+    is_deleted INTEGER DEFAULT 0,
+    id_species_type INTEGER NOT NULL,
+    FOREIGN KEY (id_species_type) REFERENCES species_type(id_species_type)
+);
+
+
+-- Niveau de gravité
+CREATE TABLE severity (
+    id_severity INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    created_at DATETIME DEFAULT (datetime('now')),
+    updated_at DATETIME DEFAULT (datetime('now')),
+    is_deleted INTEGER DEFAULT 0
+);
+
+
+
+-- Pépinière
+CREATE TABLE site(
+   Id_site INTEGER,
+   name TEXT NOT NULL,
+   location TEXT,
+   PRIMARY KEY(Id_site)
+);
+
+CREATE TABLE pointing(
+   uuid_pointing TEXT,
+   date_pointing TEXT NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_person INTEGER NOT NULL,
+   PRIMARY KEY(uuid_pointing),
+   FOREIGN KEY(Id_person) REFERENCES person(Id_person)
+);
+
+CREATE TABLE pointing_detail(
+   uuid_pointing_detail TEXT,
+   time_pointing TEXT NOT NULL,
+   is_entry NUMERIC NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   uuid_pointing TEXT NOT NULL,
+   PRIMARY KEY(uuid_pointing_detail),
+   FOREIGN KEY(uuid_pointing) REFERENCES pointing(uuid_pointing)
+);
+
+CREATE TABLE task(
+   Id_task INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_task)
+);
+
+CREATE TABLE task_execution(
+   uuid_task_execution TEXT,
+   quantity INTEGER DEFAULT 0,
+   Id_task INTEGER,
+   uuid_pointing TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC,
+   PRIMARY KEY(uuid_task_execution),
+   FOREIGN KEY(Id_task) REFERENCES task(Id_task),
+   FOREIGN KEY(uuid_pointing) REFERENCES pointing(uuid_pointing)
+);
+
+CREATE TABLE species_site(
+   Id_site INTEGER,
+   Id_species INTEGER,
+   PRIMARY KEY(Id_site, Id_species),
+   FOREIGN KEY(Id_site) REFERENCES site(Id_site),
+   FOREIGN KEY(Id_species) REFERENCES species(Id_species)
+);
+
+CREATE TABLE stock(
+   uuid_stock TEXT,
+   date_stock TEXT NOT NULL,
+   quantity INTEGER NOT NULL,
+   is_in NUMERIC NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_site INTEGER NOT NULL,
+   Id_species INTEGER NOT NULL,
+   PRIMARY KEY(uuid_stock),
+   FOREIGN KEY(Id_site) REFERENCES site(Id_site),
+   FOREIGN KEY(Id_species) REFERENCES species(Id_species)
+);
+
+CREATE TABLE pot(
+   Id_pot INTEGER,
+   size NUMERIC(15,2)   NOT NULL,
+   PRIMARY KEY(Id_pot)
+);
+
+CREATE TABLE plot(
+   uuid_plot INTEGER,
+   name TEXT NOT NULL,
+   width NUMERIC(15,2)   NOT NULL,
+   length NUMERIC(15,2)   NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_site INTEGER NOT NULL,
+   PRIMARY KEY(uuid_plot),
+   FOREIGN KEY(Id_site) REFERENCES site(Id_site)
+);
+
+CREATE TABLE plot_capacity(
+   uuid_plot_capacity TEXT,
+   quantity INTEGER NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC,
+   Id_pot INTEGER NOT NULL,
+   uuid_plot TEXT NOT NULL,
+   PRIMARY KEY(uuid_plot_capacity),
+   FOREIGN KEY(Id_pot) REFERENCES pot(Id_pot),
+   FOREIGN KEY(uuid_plot) REFERENCES plot(uuid_plot)
+);
+
+CREATE TABLE plotting(
+   uuid_plotting TEXT,
+   date_plotting TEXT NOT NULL,
+   quantity INTEGER NOT NULL,
+   ranking INTEGER,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   uuid_plot TEXT NOT NULL,
+   Id_species INTEGER NOT NULL,
+   PRIMARY KEY(uuid_plotting),
+   FOREIGN KEY(uuid_plot) REFERENCES plot(uuid_plot),
+   FOREIGN KEY(Id_species) REFERENCES species(Id_species)
+);
+
+CREATE TABLE germination(
+   uuid_germination TEXT,
+   date_germination TEXT NOT NULL,
+   quantity INTEGER NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC,
+   uuid_plotting TEXT NOT NULL,
+   PRIMARY KEY(uuid_germination),
+   FOREIGN KEY(uuid_plotting) REFERENCES plotting(Id_plotting)
+);
+
+-- CREATE TABLE germination_time(
+--    Id_germination_time INTEGER,
+--    day_first INTEGER NOT NULL,
+--    day_last INTEGER NOT NULL,
+--    Id_plotting INTEGER NOT NULL,
+--    PRIMARY KEY(Id_germination_time),
+--    FOREIGN KEY(Id_plotting) REFERENCES plotting(Id_plotting)
+-- );
+
+CREATE TABLE survival(
+   uuid_survival TEXT,
+   date_survival TEXT NOT NULL,
+   quantity INTEGER NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   uuid_plotting TEXT NOT NULL,
+   PRIMARY KEY(uuid_survival),
+   FOREIGN KEY(uuid_plotting) REFERENCES plotting(uuid_plotting)
+);
+
+CREATE TABLE nursery_type_incident(
+   Id_nursery_type_incident INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_nursery_type_incident)
+);
+
+CREATE TABLE nursery_incident(
+   uuid_nursery_incident TEXT,
+   datetime_incident TEXT NOT NULL,
+   description TEXT,
+   image TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_site INTEGER NOT NULL,
+   Id_user INTEGER NOT NULL,
+   Id_severity INTEGER NOT NULL,
+   Id_nursery_type_incident INTEGER NOT NULL,
+   PRIMARY KEY(uuid_nursery_incident),
+   FOREIGN KEY(Id_site) REFERENCES site(Id_site),
+   FOREIGN KEY(Id_user) REFERENCES users(Id_user),
+   FOREIGN KEY(Id_severity) REFERENCES severity(Id_severity),
+   FOREIGN KEY(Id_nursery_type_incident) REFERENCES nursery_type_incident(Id_nursery_type_incident)
+);
+
+CREATE TABLE nursery_observation_type(
+   Id_nursery_observation_type INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_nursery_observation_type)
+);
+
+CREATE TABLE nursery_observation(
+   uuid_nursery_observation TEXT,
+   datetime_observation TEXT NOT NULL,
+   description TEXT NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_nursery_observation_type INTEGER NOT NULL,
+   Id_user INTEGER NOT NULL,
+   Id_site INTEGER NOT NULL,
+   PRIMARY KEY(uuid_nursery_observation),
+   FOREIGN KEY(Id_nursery_observation_type) REFERENCES nursery_observation_type(Id_nursery_observation_type),
+   FOREIGN KEY(Id_user) REFERENCES users(Id_user),
+   FOREIGN KEY(Id_site) REFERENCES site(Id_site)
+);
+
+
+-- Reforestation
+CREATE TABLE type_zone(
+   Id_type_zone INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_type_zone)
+);
+
+CREATE TABLE zone(
+   uuid_zone TEXT,
+   name TEXT NOT NULL,
+   area NUMERIC(15,2)   NOT NULL,
+   geom TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_type_zone INTEGER NOT NULL,
+   PRIMARY KEY(uuid_zone),
+   FOREIGN KEY(Id_type_zone) REFERENCES type_zone(Id_type_zone)
+);
+
+CREATE TABLE zone_need(
+   Id_species INTEGER,
+   uuid_zone TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC,
+   PRIMARY KEY(Id_species, uuid_zone),
+   FOREIGN KEY(Id_species) REFERENCES species(Id_species),
+   FOREIGN KEY(uuid_zone) REFERENCES zone(uuid_zone)
+);
+
+CREATE TABLE reforestation(
+   uuid_reforestation TEXT,
+   date_reforestation TEXT NOT NULL,
+   quantity INTEGER NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   uuid_zone TEXT NOT NULL,
+   PRIMARY KEY(uuid_reforestation),
+   FOREIGN KEY(uuid_zone) REFERENCES zone(uuid_zone)
+);
+
+CREATE TABLE reforestation_detail(
+   uuid_reforestation_detail TEXT,
+   quantity INTEGER NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_species INTEGER NOT NULL,
+   uuid_reforestation TEXT NOT NULL,
+   PRIMARY KEY(uuid_reforestation_detail),
+   FOREIGN KEY(Id_species) REFERENCES species(Id_species),
+   FOREIGN KEY(uuid_reforestation) REFERENCES reforestation(uuid_reforestation)
+);
+
+CREATE TABLE plantation_block(
+   uuid_plantation_block TEXT,
+   name TEXT NOT NULL,
+   name VARCHAR(50)  NOT NULL,
+   width NUMERIC  NOT NULL,
+   length NUMERIC  NOT NULL,
+   nb_sub_plot INTEGER  NOT NULL,
+   geom TEXT NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   uuid_zone TEXT NOT NULL,
+   PRIMARY KEY(uuid_plantation_block),
+   FOREIGN KEY(uuid_zone) REFERENCES zone(uuid_zone)
+);
+
+CREATE TABLE sub_plot(
+   uuid_sub_plot TEXT,
+   name TEXT NOT NULL,
+   width NUMERIC  NOT NULL,
+   length NUMERIC  NOT NULL,
+   location TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   uuid_plantation_block TEXT NOT NULL,
+   PRIMARY KEY(uuid_sub_plot),
+   FOREIGN KEY(uuid_plantation_block) REFERENCES plantation_block(uuid_plantation_block)
+);
+
+CREATE TABLE plantation(
+   uuid_plantation TEXT,
+   diameter NUMERIC(15,2)   NOT NULL,
+   height NUMERIC(15,2)   NOT NULL,
+   carbon_sequestered NUMERIC(15,2)   NOT NULL,
+   image TEXT NOT NULL,
+   date_plantation TEXT NOT NULL,
+   plant_number TEXT NOT NULL,
+   status NUMERIC NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_species INTEGER NOT NULL,
+   uuid_sub_plot TEXT NOT NULL,
+   PRIMARY KEY(uuid_plantation),
+   FOREIGN KEY(Id_species) REFERENCES species(Id_species),
+   FOREIGN KEY(uuid_sub_plot) REFERENCES sub_plot(uuid_sub_plot)
+);
+
+CREATE TABLE planting_monitoring(
+   uuid_planting_monitoring TEXT,
+   diameter NUMERIC(15,2)   NOT NULL,
+   height NUMERIC(15,2)   NOT NULL,
+   density NUMERIC(15,2)   NOT NULL,
+   carbon_sequestered NUMERIC(15,2)   NOT NULL,
+   image TEXT NOT NULL,
+   date_planting_monitoring TEXT NOT NULL,
+   auto_generation INTEGER,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC,
+   uuid_plantation TEXT NOT NULL,
+   PRIMARY KEY(uuid_planting_monitoring),
+   FOREIGN KEY(uuid_plantation) REFERENCES plantation(uuid_plantation)
+);
+
+CREATE TABLE patrol_group(
+   Id_patrol_group INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_patrol_group)
+);
+
+CREATE TABLE incident_patrol_type(
+   Id_incident_patrol_type INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_incident_patrol_type)
+);
+
+CREATE TABLE incident_patrol(
+   uuid_incident_patrol TEXT,
+   datetime_incident TEXT NOT NULL,
+   description TEXT,
+   image TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_patrol_group INTEGER NOT NULL,
+   Id_user INTEGER NOT NULL,
+   uuid_plantation_block TEXT NOT NULL,
+   Id_severity INTEGER NOT NULL,
+   Id_incident_patrol_type INTEGER NOT NULL,
+   PRIMARY KEY(uuid_incident_patrol),
+   FOREIGN KEY(Id_patrol_group) REFERENCES patrol_group(Id_patrol_group),
+   FOREIGN KEY(Id_user) REFERENCES users(Id_user),
+   FOREIGN KEY(uuid_plantation_block) REFERENCES plantation_block(uuid_plantation_block),
+   FOREIGN KEY(Id_severity) REFERENCES severity(Id_severity),
+   FOREIGN KEY(Id_incident_patrol_type) REFERENCES incident_patrol_type(Id_incident_patrol_type)
+);
+
+CREATE TABLE observation_patrol_type(
+   Id_observation_patrol_type INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_observation_patrol_type)
+);
+
+CREATE TABLE observation_pat(
+   uuid_observation_pat TEXT,
+   datetime_observsation TEXT NOT NULL,
+   description TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   Id_observation_patrol_type INTEGER NOT NULL,
+   Id_patrol_group INTEGER NOT NULL,
+   Id_user INTEGER NOT NULL,
+   uuid_zone TEXT NOT NULL,
+   PRIMARY KEY(uuid_observation_pat),
+   FOREIGN KEY(Id_observation_patrol_type) REFERENCES observation_patrol_type(Id_observation_patrol_type),
+   FOREIGN KEY(Id_patrol_group) REFERENCES patrol_group(Id_patrol_group),
+   FOREIGN KEY(Id_user) REFERENCES users(Id_user),
+   FOREIGN KEY(uuid_zone) REFERENCES zone(uuid_zone)
+);
+
+
+-- Suivi animal
+CREATE TABLE category_animal(
+   Id_category_animal INTEGER,
+   name TEXT NOT NULL,
+   PRIMARY KEY(Id_category_animal)
+);
+
+CREATE TABLE animal(
+   Id_animal INTEGER,
+   name TEXT NOT NULL,
+   Id_category_animal INTEGER NOT NULL,
+   PRIMARY KEY(Id_animal),
+   FOREIGN KEY(Id_category_animal) REFERENCES category_animal(Id_category_animal)
+);
+
+CREATE TABLE animal_tracking(
+   uuid_animal_tracking TEXT,
+   date_tracking TEXT NOT NULL,
+   description TEXT,
+   location TEXT,
+   have_seen BOOLEAN NOT NULL,
+   uuid_plantation_block INTEGER NOT NULL,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC NOT NULL,
+   PRIMARY KEY(uuid_animal_tracking),
+   FOREIGN KEY(uuid_plantation_block) REFERENCES plantation_block(uuid_plantation_block)
+);
+
+CREATE TABLE animal_tracking_detail(
+   Id_animal_traking_detail INTEGER,
+   Id_animal INTEGER,
+   uuid_animal_tracking TEXT,
+   created_at TEXT,
+   updated_at TEXT,
+   is_synced NUMERIC,
+   PRIMARY KEY(Id_animal_traking_detail),
+   FOREIGN KEY(Id_animal) REFERENCES animal(Id_animal),
+   FOREIGN KEY(uuid_animal_tracking) REFERENCES animal_tracking(uuid_animal_tracking)
+);
